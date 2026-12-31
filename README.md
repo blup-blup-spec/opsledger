@@ -2,7 +2,7 @@
 
 OpsLedger answers support tickets for an online store and refunds an order once, never twice. An AI model talks to the customer, Python rules decide the money, and a person approves every refund.
 
-Live app: not deployed yet
+Live app: https://opsledger-hazel.vercel.app
 
 ![The OpsLedger page: customers on the left, the customer chat in the middle, and the admin side on the right](assets/home.png)
 

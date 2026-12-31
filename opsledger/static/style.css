@@ -178,6 +178,7 @@ input[type="checkbox"] { accent-color: var(--violet); }
 .cards-list strong { font-size: 17px; font-weight: 600; }
 .cards-list .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .cards-list .pill { margin-top: 12px; }
+.cards-list .warning { margin: 10px 0 0; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; line-height: 1.4; }
 th { padding-bottom: 8px; color: var(--muted); font-size: 14px; font-weight: 500; text-align: left; }

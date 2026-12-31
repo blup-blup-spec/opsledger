@@ -80,6 +80,7 @@ async function newSession() {
 
 async function refresh() {
   const before = new Map((state?.orders ?? []).map((o) => [o.id, o.shipment + o.refund]));
+  if (!session) await newSession();  // first visit
   try {
     state = await api("state", null, "GET");
   } catch (error) {
@@ -153,6 +154,7 @@ function showCases() {
   $("no-cases").hidden = state.cases.length > 0;
   $("cases").replaceChildren(...state.cases.map((c) => {
     const item = el("li", "", el("strong", "", c.order_id ?? "Question"), el("div", "", c.note));
+    if (c.can_resolve && $("chaos").checked) item.append(el("p", "warning", "Chaos Mode is still on, so the bank will time out again. Switch it off first."));
     if (c.can_resolve) item.append(button("pill", (event) => act(`actions/${c.action_id}/resolve`, event.target), "Check with the bank and finish"));
     return item;
   }));
@@ -343,6 +345,7 @@ async function runScenario(scenario) {
 }
 function showChaos() {
   $("chaos-on").hidden = !$("chaos").checked;
+  if (state) showCases();
 }
 
 for (const s of SCENARIOS) {
