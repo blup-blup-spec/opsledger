@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpsLedger: refunds once, never twice</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>OpsLedger</a>
+  <nav aria-label="Page"><a href="#demo">Live demo</a><a href="#policies">Store policies</a></nav>
+</header>
+
+<section class="intro" id="top">
+  <h1>Refunds once, never twice.</h1>
+  <p>Talk to the AI as a customer. Then switch sides and approve the refund as the admin.</p>
+</section>
+
+<div class="console" id="demo">
+  <aside id="sidebar">
+    <div class="side-head">
+      <h2>Choose a customer</h2>
+      <button type="button" class="icon-button menu" aria-label="Hide customers"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M10 5v14"/></svg></button>
+    </div>
+    <div id="accounts"></div>
+    <label class="chaos-card">
+      <span class="chaos-title">Chaos Mode <input type="checkbox" id="chaos" role="switch"></span>
+      <span>Makes ORD-1029 and ORD-1030 fail on purpose.</span>
+    </label>
+  </aside>
+
+  <div class="phone-tabs">
+    <button type="button" data-side="chat" aria-pressed="true">Customer</button>
+    <button type="button" data-side="desk" aria-pressed="false">Admin <span class="count" id="phone-count" hidden></span></button>
+  </div>
+
+  <main aria-label="Chat">
+    <div class="topbar">
+      <button type="button" class="icon-button menu" id="show-sidebar" aria-label="Show customers"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M10 5v14"/></svg></button>
+      <div class="side-title"><h2>Customer</h2><p><span id="customer"></span><span id="customer-facts"></span></p></div>
+      <button type="button" id="new-chat" class="pill">New chat</button>
+    </div>
+    <div id="chat" class="empty">
+      <div class="hero">
+        <span class="mark big" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <p class="headline">How can we help with your order?</p>
+      </div>
+      <div id="log" role="log" aria-live="polite"></div>
+      <form id="form">
+        <label class="sr-only" for="message">Message</label>
+        <div class="field">
+          <textarea id="message" rows="2" maxlength="1000" placeholder="Ask about an order or a policy"></textarea>
+        </div>
+        <div class="form-row">
+          <span>Shop date: <span id="today"></span></span>
+          <span id="chaos-on" hidden>Chaos Mode is on</span>
+          <button type="button" id="model" popovertarget="models" aria-label="Model in use"></button>
+          <ul id="models" popover></ul>
+          <button type="submit" id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <section id="desk" aria-label="Admin">
+    <div class="topbar">
+      <div class="side-title"><h2>Admin</h2><p>Human approval: a person decides here, not the AI</p></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Admin">
+      <button type="button" role="tab" id="tab-scenarios" aria-controls="panel-scenarios">Scenarios</button>
+      <button type="button" role="tab" id="tab-approvals" aria-controls="panel-approvals">Approvals <span class="count" id="approvals-count" hidden></span></button>
+      <button type="button" role="tab" id="tab-orders" aria-controls="panel-orders">Orders <span class="count" id="orders-new" hidden>new</span></button>
+      <button type="button" role="tab" id="tab-cases" aria-controls="panel-cases">Waiting <span class="count" id="cases-count" hidden></span></button>
+    </div>
+    <div class="panels">
+      <div role="tabpanel" id="panel-scenarios" aria-labelledby="tab-scenarios"></div>
+      <div role="tabpanel" id="panel-approvals" aria-labelledby="tab-approvals" hidden>
+        <p class="note" id="no-approvals">Nothing to approve. A refund or cancellation from the chat appears here.</p>
+        <ul id="approvals" class="cards-list"></ul>
+      </div>
+      <div role="tabpanel" id="panel-orders" aria-labelledby="tab-orders" hidden>
+        <label class="note"><input type="checkbox" id="all"> Show all customers</label>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th class="num">Price</th><th>Shipment</th><th>Refund</th></tr></thead>
+            <tbody id="orders"></tbody>
+          </table>
+        </div>
+      </div>
+      <div role="tabpanel" id="panel-cases" aria-labelledby="tab-cases" hidden>
+        <p class="note" id="no-cases">No case is waiting for a person.</p>
+        <ul id="cases" class="cards-list"></ul>
+      </div>
+    </div>
+    <div class="desk-foot"><button type="button" id="reset" class="pill">Reset data</button></div>
+
+    <dialog id="approval" aria-labelledby="approval-title">
+      <p class="human">Human approval</p>
+      <h2 id="approval-title"></h2>
+      <p id="approval-amount"></p>
+      <dl id="approval-facts"></dl>
+      <p id="approval-chaos" class="warning" hidden>Chaos Mode is on. This order has a planned failure.</p>
+      <div class="dialog-buttons">
+        <button type="button" id="decline" class="pill">Do not approve</button>
+        <button type="button" id="approve" class="primary"></button>
+      </div>
+    </dialog>
+  </section>
+</div>
+
+<section class="policies" id="policies">
+  <h2>Store policies</h2>
+  <p>The AI may answer only from these sections. Select a source in the chat to open it here.</p>
+  <div id="policy-list"></div>
+</section>
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>

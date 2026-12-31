@@ -1,0 +1,37 @@
+[project]
+name = "opsledger"
+version = "0.1.0"
+description = "A support agent that answers from policy, refunds once and never twice"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.170.8",
+    "openai==2.29.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "uvicorn==0.58.0",
+]
+
+[tool.vercel]
+entrypoint = "opsledger.web:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+# errors, imports, likely bugs, security, modern syntax, simplification
+select = ["E", "F", "W", "I", "B", "S", "UP", "SIM"]
+ignore = ["S311"]  # random is used for sample data and retry waits, not for secrets
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]  # tests use fixed SQL and subprocess on purpose
+"evals/*" = ["S101"]
+"opsledger/seed.py" = ["E501"]  # one sample order per line is easier to read
+
+[tool.mypy]
+strict = true
+packages = ["opsledger", "evals"]

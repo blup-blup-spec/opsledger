@@ -1,0 +1,8 @@
+{"how long does a refund take": "RF-4", "when will I get my money back": "RF-4", "how many days do I have to return something": "RF-1",
+ "do you charge a fee if I return late": "RS-2", "my item came broken": "DF-1", "you sent me the wrong product": "LW-2",
+ "my package never arrived but it says delivered": "LW-3", "can I swap this for a bigger size": "EX-2",
+ "can I return a gift card": "NR-2", "can I return food": "NR-1", "I live in Germany can I return a sale item": "RG-2",
+ "the price went down after I bought it": "PC-1", "can I use a coupon now": "PC-2", "can you send the refund to another card": "PY-1",
+ "I want to change my address": "OC-1", "is my mixer under warranty": "WR-1", "my delivery was late do I get shipping back": "SH-2",
+ "it has already shipped can I still cancel": "CN-2", "I am a plus member how long can I return": "TR-2",
+ "I bought it during the festive sale in November": "FS-1", "can I get store credit instead": "PY-3", "who approves big refunds": "ES-2"}
