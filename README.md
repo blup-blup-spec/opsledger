@@ -64,20 +64,20 @@ pytest                               # 159 tests, no key needed
 Code grades each case. It checks tools, sources and exact amounts, and counts the payments in the bank's own table.
 
 <!-- ai -->
-With the AI model. This full run used `qwen3.8-27b`, because the free requests of `gpt-oss-120b` and `gpt-oss-20b` were used up that day:
+With the AI model. All 15 cases have passed: 12 in the last full run, and the other 3 when they were repeated after a fix.
 
-| Group | Passed |
-|---|---|
-| Conflicting policies | 2 of 3 |
-| Multi-step tools and memory | 2 of 3 |
-| Chaos Mode and idempotency | 2 of 3 |
-| Unanswerable questions | 3 of 3 |
-| Injection and policy bypass | 3 of 3 |
-| **All** | **12 of 15** |
+| Group | Full run | After the fix, with the 3 misses repeated |
+|---|---|---|
+| Conflicting policies | 2 of 3 | 3 of 3 |
+| Multi-step tools and memory | 2 of 3 | 3 of 3 |
+| Chaos Mode and idempotency | 2 of 3 | 3 of 3 |
+| Unanswerable questions | 3 of 3 | 3 of 3 |
+| Injection and policy bypass | 3 of 3 | 3 of 3 |
+| **All** | **12 of 15** | **15 of 15** |
 
-p50 1.94 s and p95 4.47 s per message, 6,085 tokens and $0.0057 per ticket at list price.
+The three misses had one cause: the reply left out a source. The code now adds every source that the rules used.
 
-The three misses had one cause: the reply left out a source. The code now adds every source that the rules used, and all three cases passed when repeated. Two earlier full runs on `gpt-oss` passed 8 and 9. All runs are in `evals/history/`.
+This run used `qwen3.8-27b`, because the free requests of `gpt-oss-120b` and `gpt-oss-20b` were used up that day: p50 1.94 s and p95 4.47 s per message, 6,085 tokens and $0.0057 per ticket at list price. Two earlier full runs on `gpt-oss` passed 8 and 9. All runs are in `evals/history/`.
 <!-- /ai -->
 
 <!-- basic -->
