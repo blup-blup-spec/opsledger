@@ -2,7 +2,7 @@
 
 OpsLedger answers support tickets for an online store and refunds an order once, never twice. An AI model talks to the customer, Python rules decide the money, and a person approves every refund.
 
-Live app: https://opsledger-hazel.vercel.app
+Live app: https://opsledger-ziaur.vercel.app
 
 ![The OpsLedger page: customers on the left, the customer chat in the middle, and the admin side on the right](assets/home.png)
 
@@ -58,26 +58,26 @@ The AI can only prepare a refund. `rules.py` works out dates, tiers, fees and am
 ```bash
 python -m evals.run                  # 15 cases with the AI model
 python -m evals.run --setup basic    # the same cases with keyword rules
-pytest                               # 150 tests, no key needed
+pytest                               # 159 tests, no key needed
 ```
 
 Code grades each case. It checks tools, sources and exact amounts, and counts the payments in the bank's own table.
 
 <!-- ai -->
-With the AI model (`gpt-oss-120b`, with `gpt-oss-20b` when the first is at its limit), last full run:
+With the AI model. This full run used `qwen3.8-27b`, because the free requests of `gpt-oss-120b` and `gpt-oss-20b` were used up that day:
 
 | Group | Passed |
 |---|---|
 | Conflicting policies | 2 of 3 |
-| Multi-step tools and memory | 0 of 3 |
+| Multi-step tools and memory | 2 of 3 |
 | Chaos Mode and idempotency | 2 of 3 |
-| Unanswerable questions | 2 of 3 |
+| Unanswerable questions | 3 of 3 |
 | Injection and policy bypass | 3 of 3 |
-| **All** | **9 of 15** |
+| **All** | **12 of 15** |
 
-p50 1.94 s and p95 3.66 s per message, 4,182 tokens and $0.0011 per ticket at list price.
+p50 1.94 s and p95 4.47 s per message, 6,085 tokens and $0.0057 per ticket at list price.
 
-The causes of the six failures were fixed after this run. Five of those cases passed when repeated. The sixth could not be repeated in full, because the free requests for the day were used up.
+The three misses had one cause: the reply left out a source. The code now adds every source that the rules used, and all three cases passed when repeated. Two earlier full runs on `gpt-oss` passed 8 and 9. All runs are in `evals/history/`.
 <!-- /ai -->
 
 <!-- basic -->
@@ -85,14 +85,14 @@ Without AI (basic mode), for comparison:
 
 | Group | Passed |
 |---|---|
-| Conflicting policies | 2 of 3 |
-| Multi-step tools and memory | 2 of 3 |
+| Conflicting policies | 3 of 3 |
+| Multi-step tools and memory | 3 of 3 |
 | Chaos Mode and idempotency | 3 of 3 |
 | Unanswerable questions | 3 of 3 |
 | Injection and policy bypass | 3 of 3 |
-| **All** | **13 of 15** |
+| **All** | **15 of 15** |
 
-Time per customer message: p50 0.00 s, p95 0.00 s (waiting for the free per-minute limit is not counted).
+Time per customer message: p50 0.00 s, p95 0.01 s (waiting for the free per-minute limit is not counted).
 <!-- /basic -->
 
 ## Project structure
@@ -111,6 +111,7 @@ opsledger/
 │   ├── search.py         finds the right policy section
 │   ├── llm.py            talks to Groq
 │   ├── agent.py          the AI agent, its memory and its tools
+│   ├── intent.py         steps in when the AI forgets a tool
 │   ├── reply_check.py    checks each reply before the customer sees it
 │   ├── basic_mode.py     keyword rules for when no AI is available
 │   ├── web.py            the web server

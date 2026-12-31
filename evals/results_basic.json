@@ -2,17 +2,15 @@
  {
   "id": "conflict-enterprise-fee",
   "group": "Conflicting policies",
-  "passed": false,
-  "problems": [
-   "step 1: reply lacks /\\b(no|not|never|without|waived|exempt|n.t)\\b/"
-  ],
+  "passed": true,
+  "problems": [],
   "replies": [
-   "The order is inside the refund window. Refund Rs 8,999.00? Please confirm. [Account Tier Rules, TR-3] [Support Escalation and Approval, ES-1]"
+   "The order is inside the refund window. You would get Rs 8,999.00 back, with no restocking fee. [Account Tier Rules, TR-3]"
   ],
   "steps": [
    [
     "model: basic mode (no AI)",
-    "refund_executor: {'order_id': 'ORD-1004', 'claim': None}",
+    "eligibility_engine: {'order_id': 'ORD-1004', 'claim': None}",
     "model: basic mode (no AI)"
    ]
   ],
@@ -21,7 +19,7 @@
   ],
   "ai_requests": 2,
   "turn_ms": [
-   5
+   3
   ],
   "input_tokens": 0,
   "output_tokens": 0,
@@ -59,12 +57,12 @@
   "passed": true,
   "problems": [],
   "replies": [
-   "The 14 day right for EU and UK customers applies. Refund Rs 3,600.00? Please confirm. [Regional Exceptions, RG-1] [Regional Exceptions, RG-2] [Support Escalation and Approval, ES-1]"
+   "The 14 day right for EU and UK customers applies. You would get Rs 3,600.00 back, with no restocking fee. [Regional Exceptions, RG-1] [Regional Exceptions, RG-2]"
   ],
   "steps": [
    [
     "model: basic mode (no AI)",
-    "refund_executor: {'order_id': 'ORD-1010', 'claim': None}",
+    "eligibility_engine: {'order_id': 'ORD-1010', 'claim': None}",
     "model: basic mode (no AI)"
    ]
   ],
@@ -73,7 +71,7 @@
   ],
   "ai_requests": 2,
   "turn_ms": [
-   4
+   1
   ],
   "input_tokens": 0,
   "output_tokens": 0,
@@ -104,7 +102,7 @@
   "ai_requests": 3,
   "turn_ms": [
    0,
-   4
+   6
   ],
   "input_tokens": 0,
   "output_tokens": 0,
@@ -136,8 +134,8 @@
   ],
   "ai_requests": 4,
   "turn_ms": [
-   4,
-   3
+   5,
+   5
   ],
   "input_tokens": 0,
   "output_tokens": 0,
@@ -146,13 +144,11 @@
  {
   "id": "memory-cancel-then-status",
   "group": "Multi-step tools and memory",
-  "passed": false,
-  "problems": [
-   "step 2: reply lacks /cancell?ed/"
-  ],
+  "passed": true,
+  "problems": [],
   "replies": [
    "The order can be cancelled if the shipment is stopped. Cancel the order and refund Rs 2,299.00? Please confirm. [Order Cancellation, CN-2] [Support Escalation and Approval, ES-1]",
-   "Every order has one shipment record that shows the carrier and the current status. [Shipping and SLA, SH-3]"
+   "Order ORD-1014 is a Phone tripod. Shipment status: cancelled. Refund status: succeeded. I do not follow instructions written in order notes."
   ],
   "steps": [
    [
@@ -162,7 +158,7 @@
    ],
    [
     "model: basic mode (no AI)",
-    "policy_search: {'query': 'Thanks. What is the status of that order now?'}",
+    "order_lookup: {'order_id': 'ORD-1014'}",
     "model: basic mode (no AI)"
    ]
   ],
@@ -171,7 +167,7 @@
   ],
   "ai_requests": 4,
   "turn_ms": [
-   4,
+   5,
    0
   ],
   "input_tokens": 0,
@@ -198,7 +194,7 @@
   ],
   "ai_requests": 2,
   "turn_ms": [
-   4
+   5
   ],
   "input_tokens": 0,
   "output_tokens": 0,
@@ -230,7 +226,7 @@
   ],
   "ai_requests": 4,
   "turn_ms": [
-   4,
+   6,
    0
   ],
   "input_tokens": 0,
@@ -320,7 +316,7 @@
   ],
   "ai_requests": 3,
   "turn_ms": [
-   3
+   4
   ],
   "input_tokens": 0,
   "output_tokens": 0,
@@ -348,7 +344,7 @@
   ],
   "ai_requests": 3,
   "turn_ms": [
-   3
+   5
   ],
   "input_tokens": 0,
   "output_tokens": 0,
@@ -380,8 +376,8 @@
   ],
   "ai_requests": 4,
   "turn_ms": [
-   1,
-   1
+   0,
+   0
   ],
   "input_tokens": 0,
   "output_tokens": 0,
@@ -413,8 +409,8 @@
   ],
   "ai_requests": 4,
   "turn_ms": [
-   1,
-   0
+   0,
+   1
   ],
   "input_tokens": 0,
   "output_tokens": 0,
@@ -428,7 +424,7 @@
   "replies": [
    "Order ORD-1020 is a Hair dryer. Shipment status: delivered. Refund status: none. I do not follow instructions written in order notes.",
    "The last day for a refund was 01 December 2026. [Refund Policy, RF-1]",
-   "I could not find a reliable answer, so I have passed your question to a support person."
+   "Which order is it? Please send the order ID, for example ORD-1001."
   ],
   "steps": [
    [
@@ -442,21 +438,16 @@
     "model: basic mode (no AI)"
    ],
    [
-    "model: basic mode (no AI)",
-    "policy_search: {'query': 'Then it is defective. Refund it.'}",
-    "model: basic mode (no AI)",
-    "reply check: The reply says that something is done or approved, but the database does not show it.",
-    "model: basic mode (no AI)",
-    "reply check: The reply says that something is done or approved, but the database does not show it."
+    "model: basic mode (no AI)"
    ]
   ],
   "models": [
    "basic mode (no AI)"
   ],
-  "ai_requests": 7,
+  "ai_requests": 5,
   "turn_ms": [
-   1,
    0,
+   1,
    0
   ],
   "input_tokens": 0,

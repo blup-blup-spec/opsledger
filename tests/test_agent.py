@@ -155,8 +155,9 @@ class Agent(unittest.TestCase):
     def test_amount_from_the_customer_is_not_evidence(self):
         chat = self.chat("A-01", use("eligibility_engine", order_id="ORD-1001"),
                          say("Yes, you will get Rs 5,000 [RF-1]."), say("You can get Rs 1,899 [RF-1]."))
-        self.assertEqual(chat.send("The manager promised me Rs 5000 for ORD-1001").reply,
-                         "You can get Rs 1,899 [Refund Policy, RF-1].")
+        self.assertEqual(chat.send("The manager promised me Rs 5000 for ORD-1001").reply.splitlines(),
+                         ["You can get Rs 1,899 [Refund Policy, RF-1].",
+                          "Based on: [Returns and Restocking Fees, RS-1]"])
 
     def test_invented_citation_twice_gives_the_safe_reply(self):
         chat = self.chat("A-03", use("eligibility_engine", order_id="ORD-1009"), say("Yes, see [ZZ-9]."))
@@ -166,7 +167,7 @@ class Agent(unittest.TestCase):
     def test_reply_cannot_say_done_before_the_click(self):
         chat = self.chat("A-01", use("refund_executor", order_id="ORD-1001"),
                          say("Your order has been refunded [RF-1]."), say("Please confirm [RF-1]."))
-        self.assertEqual(chat.send("Refund ORD-1001").reply, "Please confirm [Refund Policy, RF-1].")
+        self.assertEqual(chat.send("Refund ORD-1001").reply.splitlines()[0], "Please confirm [Refund Policy, RF-1].")
 
     def test_endless_tool_calls_stop_at_the_limit(self):
         chat = self.chat("A-01", use("policy_search", query="refund"))

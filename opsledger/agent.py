@@ -19,6 +19,7 @@ from pydantic.json_schema import SkipJsonSchema
 from opsledger.backends import Backends
 from opsledger.db import DEMO_TODAY, connect
 from opsledger.executor import Result, confirm, decline, escalate, propose, recover_interrupted, rupees
+from opsledger.intent import REFUND, orders_meant, wants_refund
 from opsledger.llm import LLM, LLMUnavailable, Message, Model
 from opsledger.reply_check import (
     find_false_claim,
@@ -199,13 +200,13 @@ class Conversation:
                                      "content": json.dumps(result, ensure_ascii=False)})
                 continue
             answer["content"] = answer["content"].replace("**", "")  # the page shows plain text
-            if forgotten := self.unchecked_order(turn):  # the model forgot it, so the code does it
-                refund = re.search(r"refund|return|cancel|money|fee|back", self.history[-1]["content"], re.I)
-                result = self.run_tool({"name": "eligibility_engine" if refund else "order_lookup",
-                                        "arguments": json.dumps({"order_id": forgotten})}, turn)
+            if forgotten := self.forgotten_tool(turn):  # the model left it out, so the code does it
+                tool, order_id = forgotten
+                result = self.run_tool({"name": tool, "arguments": json.dumps({"order_id": order_id})}, turn)
                 results.append(result)
-                messages.append({"role": "system", "content": f"You did not check {forgotten}. Here is the result:"
-                                 f" {json.dumps(result, ensure_ascii=False)} Write the reply again with it."})
+                messages.append({"role": "system", "content": f"You did not call {tool} for {order_id}."
+                                 f" Here is the result: {json.dumps(result, ensure_ascii=False)}"
+                                 " Write the reply again with it."})
                 continue
             if not any(r.get("policies") for r in results):
                 answer["content"] = without_invented_sources(answer["content"], self.cited)
@@ -213,7 +214,7 @@ class Conversation:
             if not problem:
                 if needs_a_person(answer["content"]) and not turn.decision:
                     self.escalate_to_human(turn, f"Customer asked: {self.history[-1]['content'][:200]}")
-                return with_document_names(str(answer["content"]).strip())
+                return with_document_names(with_all_sources(str(answer["content"]).strip(), turn.decision))
             turn.trace.append({"step": "reply check", "problem": problem})
             if corrected:
                 return self.safe_reply(results)
@@ -302,14 +303,27 @@ class Conversation:
             needs_source=any(r.get("policies") for r in results) and not passed_on,
         ) or find_false_claim(reply, self.conn, self.account_id, orders)
 
-    def unchecked_order(self, turn: Turn) -> str | None:
-        """An order that the customer names in this message and that no tool has looked at yet."""
-        looked_at = str([s.get("arguments") for s in turn.trace if s["step"] == "tool"])
-        named = re.findall(r"\bORD-\d{4}\b", self.history[-1]["content"].upper())
-        return next((order_id for order_id in named if order_id not in looked_at), None)
+    def forgotten_tool(self, turn: Turn) -> tuple[str, str] | None:
+        """The tool that the customer's message needs and that the model did not call, with the order ID."""
+        said = self.customer_messages()
+        orders = orders_meant(said)
+        # A reported problem needs the right claim, so only the model may prepare that refund.
+        request = len(orders) == 1 and wants_refund(said) and not re.search(PROBLEM_WORDS, " ".join(said), re.I)
+        for order_id in orders:
+            used = {s["tool"] for s in turn.trace
+                    if s["step"] == "tool" and "error" not in s["result"] and order_id in str(s["arguments"])}
+            if request and "refund_executor" not in used:
+                return "refund_executor", order_id
+            if not used:
+                about_money = re.search(rf"{REFUND}|money|fee|back", said[-1], re.I)
+                return "eligibility_engine" if about_money else "order_lookup", order_id
+        return None
+
+    def customer_messages(self) -> list[str]:
+        return [m["content"] for m in self.history if m["role"] == "user"]
 
     def customer_said(self) -> str:
-        return " ".join(m["content"] for m in self.history if m["role"] == "user")
+        return " ".join(self.customer_messages())
 
     def safe_reply(self, results: list[dict[str, Any]]) -> str:
         """Used when the model fails twice. Built only from tool results."""
@@ -321,6 +335,13 @@ class Conversation:
             escalate(self.conn, None, None, f"{self.account_id}: the assistant could not answer:"
                                             f" {self.history[-1]['content'][:200]}")
         return "I could not find a reliable answer, so I have passed your question to a support person."
+
+
+def with_all_sources(reply: str, decision: str) -> str:
+    """Adds the sections that the rules engine used and that the model left out."""
+    used = dict.fromkeys(re.findall(r"\b[A-Z]{2}-\d+\b", decision))
+    missing = [rule for rule in used if not re.search(rf"\b{rule}\b", reply)]
+    return f"{reply}\nBased on: {' '.join(f'[{rule}]' for rule in missing)}" if missing else reply
 
 
 def with_document_names(reply: str) -> str:
